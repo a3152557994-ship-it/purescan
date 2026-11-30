@@ -23,3 +23,7 @@
 - MileDeck (2026 IRS Split-Rate Offline Auto Mileage Log): https://a3152557994-ship-it.github.io/miledeck/
 - FlatShift (Nurse & Shift Worker Overtime Paycheck Calendar): https://a3152557994-ship-it.github.io/flatshift/
 - OPC Micro-Tools Hub (16 Browser-Local AI & Productivity Utilities): https://a3152557994-ship-it.github.io/opc-tools/
+
+## Competitor Comparisons (No-Subscription Alternatives)
+- PureScan vs Yuka (Yuka Alternative (No Barcode Needed, Offline): PureScan vs Yuka (2026)): https://a3152557994-ship-it.github.io/purescan/vs-yuka.html
+- PureScan vs Fig & Bobby (Fig & Bobby Approved Alternative (Offline, No Sub): PureScan vs Fig (2026)): https://a3152557994-ship-it.github.io/purescan/vs-fig-bobby.html
