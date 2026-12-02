@@ -101,9 +101,9 @@ final class StoreManager: ObservableObject {
             return p.displayPrice
         }
         switch id {
-        case PureScanProductID.monthly: return L10n.t("¥6", "$1.99")
-        case PureScanProductID.yearly: return L10n.t("¥18", "$9.99")
-        case PureScanProductID.lifetime: return L10n.t("¥28", "$14.99")
+        case PureScanProductID.monthly: return L10n.t("¥15", "$4.99")
+        case PureScanProductID.yearly: return L10n.t("¥48", "$19.99")
+        case PureScanProductID.lifetime: return L10n.t("¥98", "$39.99")
         default: return ""
         }
     }
@@ -204,19 +204,19 @@ final class StoreManager: ObservableObject {
         }
     }
 
-    /// Proactively schedules a Day-2 local notification for 3-day yearly trial users so nobody gets surprise-billed.
+    /// Proactively schedules a Day-5 local notification for 7-day yearly trial users so nobody gets surprise-billed.
     private func scheduleTrialReminderNotification() {
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = L10n.t("配料照妖镜 · 免费试用明天到期", "PureScan · Trial Ends Tomorrow")
+            content.title = L10n.t("配料照妖镜 · 7天免费试用后天到期", "PureScan · Trial Ends in 48h")
             content.body = L10n.t(
-                "你的 3 天免费试用还剩 24 小时。如满意无需操作，如暂不需要可在系统“订阅”中一键取消，绝不悄悄扣费。",
-                "Your 3-day free trial ends in 24 hours. Cancel anytime in iOS Settings > Subscriptions if you don't wish to renew."
+                "你的 7 天免费试用还剩最后 48 小时。如满意无需操作，如暂不需要可在系统“订阅”中一键取消，绝不悄悄扣费。",
+                "Your 7-day free trial ends in 48 hours. Cancel anytime in iOS Settings > Subscriptions if you don't wish to renew."
             )
             content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 48 * 3600, repeats: false)
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5 * 24 * 3600, repeats: false)
             let request = UNNotificationRequest(identifier: "purescan.trial.reminder", content: content, trigger: trigger)
             center.add(request)
         }

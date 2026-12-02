@@ -8,8 +8,10 @@ struct PaywallView: View {
     private let regionProfile: PaywallRegionProfile
     @State private var selectedPlan: String
     @State private var showAbandonOffer = false
+    @State private var abandonSecondsLeft = 0
 
     private let abandonOfferShownKey = "purescan.paywall.abandonOfferShown"
+    private let abandonOfferExpiryKey = "purescan.paywall.abandonOfferExpiry"
     private let privacyURL = URL(string: "https://a3152557994-ship-it.github.io/purescan/privacy.html")!
     private let termsURL = URL(string: "https://a3152557994-ship-it.github.io/purescan/terms.html")!
 
@@ -73,11 +75,25 @@ struct PaywallView: View {
     private func handleDismissAttempt() {
         if canTriggerAbandonOffer {
             UserDefaults.standard.set(true, forKey: abandonOfferShownKey)
+            let now = Date().timeIntervalSince1970
+            var exp = UserDefaults.standard.double(forKey: abandonOfferExpiryKey)
+            if exp <= 0 {
+                exp = now + 24 * 3600
+                UserDefaults.standard.set(exp, forKey: abandonOfferExpiryKey)
+            }
+            abandonSecondsLeft = max(0, Int(exp - now))
             FunnelMetrics.shared.record(.paywallAbandonOfferShown)
             showAbandonOffer = true
         } else {
             dismiss()
         }
+    }
+
+    private func formatAbandonCountdown(_ secs: Int) -> String {
+        let h = secs / 3600
+        let m = (secs % 3600) / 60
+        let s = secs % 60
+        return String(format: "%02d:%02d:%02d", h, m, s)
     }
 
     // MARK: - Banners
@@ -305,23 +321,23 @@ struct PaywallView: View {
     private var planPickerStack: some View {
         VStack(spacing: 10) {
             planCard(
+                productId: PureScanProductID.yearly,
+                title: L10n.t(en: "Annual Pro (7-Day Free Trial)", zhHans: "年度会员（7 天免费试用）", zhHant: "年度會員（7 天免費試用）"),
+                subtitle: L10n.t(en: "Just $0.05/day · 67% OFF vs monthly · Day-5 local reminder before billing", zhHans: "每天仅 ¥0.13 · 较月卡省 67% · 第 5 天推送提醒，绝不悄悄扣费", zhHant: "每天僅 HK$0.24 · 較月卡省 67% · 第 5 天推送提醒，絕不悄悄扣費"),
+                price: "\(store.displayPrice(for: PureScanProductID.yearly))\(L10n.t(en: "/yr", zhHans: "/年", zhHant: "/年"))",
+                strikePrice: L10n.t(en: "$59.88/yr", zhHans: "¥180/年", zhHant: "HK$336/年"),
+                badge: L10n.t(en: "7-DAY FREE · 67% OFF", zhHans: "7天免费试 · 67% OFF", zhHant: "7天免費試 · 67% OFF")
+            )
+
+            planCard(
                 productId: PureScanProductID.lifetime,
                 title: L10n.t(en: "Lifetime Pro (Pay Once)", zhHans: "永久买断 Pro（一次付清）", zhHant: "永久買斷 Pro（一次付清）"),
                 subtitle: L10n.t(en: "Own forever · Zero recurring bills · Family Shareable", zhHans: "买断终身用 · 永不续费 · 支持家人共享与后续新增成分库", zhHant: "買斷終身用 · 永不續費 · 支援家人共享與後續新增成分庫"),
                 price: store.displayPrice(for: PureScanProductID.lifetime),
-                strikePrice: L10n.t(en: "$39.99", zhHans: "原价 ¥98", zhHant: "原價 NT$990"),
+                strikePrice: L10n.t(en: "$79.99", zhHans: "¥198", zhHant: "HK$388"),
                 badge: regionProfile == .euPrivacyLifetime
                     ? L10n.t(en: "OWN FOREVER", zhHans: "一次买断", zhHant: "一次買斷")
-                    : L10n.t(en: "BEST VALUE", zhHans: "最划算 · 买断", zhHant: "最划算 · 買斷")
-            )
-
-            planCard(
-                productId: PureScanProductID.yearly,
-                title: L10n.t(en: "Annual Pro (3-Day Free Trial)", zhHans: "年度会员（3 天免费试用）", zhHant: "年度會員（3 天免費試用）"),
-                subtitle: L10n.t(en: "Day-2 local reminder before renewal — zero surprise bills", zhHans: "第 2 天主动推送到期提醒，绝不悄悄扣年费", zhHant: "第 2 天主動推送到期提醒，絕不悄悄扣年費"),
-                price: "\(store.displayPrice(for: PureScanProductID.yearly))\(L10n.t(en: "/yr", zhHans: "/年", zhHant: "/年"))",
-                strikePrice: nil,
-                badge: L10n.t(en: "3-DAY FREE TRIAL", zhHans: "免费试 3 天", zhHant: "免費試 3 天")
+                    : L10n.t(en: "BEST VALUE · 50% OFF", zhHans: "买断省 50%", zhHant: "買斷省 50%")
             )
 
             planCard(
@@ -398,9 +414,9 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 10) {
             if selectedPlan == PureScanProductID.yearly {
                 Text(L10n.t(
-                    en: "HOW YOUR 3-DAY FREE TRIAL WORKS",
-                    zhHans: "3 天免费试用透明时间线",
-                    zhHant: "3 天免費試用透明時間軸"
+                    en: "HOW YOUR 7-DAY FREE TRIAL WORKS",
+                    zhHans: "7 天免费试用透明时间线",
+                    zhHant: "7 天免費試用透明時間軸"
                 ))
                 .font(.system(size: 10, weight: .black, design: .monospaced))
                 .foregroundStyle(LabTheme.clean)
@@ -414,18 +430,18 @@ struct PaywallView: View {
                 timelineRow(
                     icon: "bell.badge.fill",
                     color: LabTheme.caution,
-                    step: L10n.t(en: "Day 2 · Local Reminder", zhHans: "第 2 天 · 本地提醒不偷扣", zhHant: "第 2 天 · 本機提醒不偷扣"),
-                    detail: L10n.t(en: "PureScan sends a local reminder 24h before trial ends so you stay in control.", zhHans: "到期前 24 小时主动推送本机提醒，不满意一键取消。", zhHant: "到期前 24 小時主動推送本機提醒，不滿意一鍵取消。")
+                    step: L10n.t(en: "Day 5 · Local Reminder (48h heads-up)", zhHans: "第 5 天 · 本地提前 48h 提醒不偷扣", zhHant: "第 5 天 · 本機提前 48h 提醒不偷扣"),
+                    detail: L10n.t(en: "PureScan sends a local reminder 48h before trial ends so you stay in control.", zhHans: "到期前 48 小时主动推送本机提醒，不满意一键取消。", zhHant: "到期前 48 小時主動推送本機提醒，不滿意一鍵取消。")
                 )
                 timelineRow(
                     icon: "checkmark.shield.fill",
                     color: LabTheme.ink,
                     step: L10n.t(
-                        en: "Day 3 · Trial Ends (\(store.displayPrice(for: PureScanProductID.yearly))/yr)",
-                        zhHans: "第 3 天 · 按 \(store.displayPrice(for: PureScanProductID.yearly))/年续订",
-                        zhHant: "第 3 天 · 按 \(store.displayPrice(for: PureScanProductID.yearly))/年續訂"
+                        en: "Day 7 · Auto-Renews at \(store.displayPrice(for: PureScanProductID.yearly))/yr",
+                        zhHans: "第 7 天 · 自动按 \(store.displayPrice(for: PureScanProductID.yearly))/年续订",
+                        zhHant: "第 7 天 · 自動按 \(store.displayPrice(for: PureScanProductID.yearly))/年續訂"
                     ),
-                    detail: L10n.t(en: "Renews automatically only if you love it. Cancel anytime in iOS Settings.", zhHans: "如满意继续守护全家，随时可在 iOS「设置 → 订阅」取消。", zhHant: "如滿意繼續守護全家，隨時可在 iOS「設定 → 訂閱」取消。")
+                    detail: L10n.t(en: "Just $0.05/day after trial. Cancel anytime in iOS Settings.", zhHans: "折合每天仅几分钱；如满意继续守护全家，随时可在 iOS「设置 → 订阅」取消。", zhHant: "折合每天僅幾分錢；如滿意繼續守護全家，隨時可在 iOS「設定 → 訂閱」取消。")
                 )
             } else if selectedPlan == PureScanProductID.lifetime {
                 HStack(alignment: .top, spacing: 10) {
@@ -539,9 +555,9 @@ struct PaywallView: View {
             )
         case PureScanProductID.yearly:
             return L10n.t(
-                en: "Start 3-Day Free Trial (\(store.displayPrice(for: PureScanProductID.yearly))/yr)",
-                zhHans: "开启 3 天免费试用（随后 \(store.displayPrice(for: PureScanProductID.yearly))/年）",
-                zhHant: "開啟 3 天免費試用（隨後 \(store.displayPrice(for: PureScanProductID.yearly))/年）"
+                en: "Start 7-Day Free Trial (then \(store.displayPrice(for: PureScanProductID.yearly))/yr)",
+                zhHans: "0元开启 7 天免费试用（后 \(store.displayPrice(for: PureScanProductID.yearly))/年）",
+                zhHant: "0元開啟 7 天免費試用（後 \(store.displayPrice(for: PureScanProductID.yearly))/年）"
             )
         default:
             return L10n.t(
@@ -580,9 +596,9 @@ struct PaywallView: View {
             .foregroundStyle(LabTheme.muted)
 
             Text(L10n.t(
-                en: "Payment is charged to your Apple Account. Monthly (\(store.displayPrice(for: PureScanProductID.monthly))/mo) and Annual (\(store.displayPrice(for: PureScanProductID.yearly))/yr after 3-day free trial) subscriptions auto-renew unless canceled at least 24 hours before period end in iOS Settings > Apple Account > Subscriptions. Lifetime (\(store.displayPrice(for: PureScanProductID.lifetime))) is a one-time non-consumable purchase.",
-                zhHans: "款项将通过您的 Apple 账户扣除。年度会员（含 3 天免费试用，随后 \(store.displayPrice(for: PureScanProductID.yearly))/年）与月度会员（\(store.displayPrice(for: PureScanProductID.monthly))/月）到期前 24 小时自动续费，您可随时在 iPhone「设置 → Apple 账户 → 订阅」中取消。永久买断（\(store.displayPrice(for: PureScanProductID.lifetime))）为一次性非消耗型内购，不自动续费。",
-                zhHant: "款項將透過您的 Apple 帳號扣款。年度會員（含 3 天免費試用，隨後 \(store.displayPrice(for: PureScanProductID.yearly))/年）與月度會員（\(store.displayPrice(for: PureScanProductID.monthly))/月）將於到期前 24 小時自動續訂，您可隨時在 iPhone「設定 → Apple 帳號 → 訂閱」中取消。永久買斷（\(store.displayPrice(for: PureScanProductID.lifetime))）為一次性非消耗型內購，不會自動續訂。"
+                en: "Payment is charged to your Apple Account. Monthly (\(store.displayPrice(for: PureScanProductID.monthly))/mo) and Annual (\(store.displayPrice(for: PureScanProductID.yearly))/yr after 7-day free trial) subscriptions auto-renew unless canceled at least 24 hours before period end in iOS Settings > Apple Account > Subscriptions. Lifetime (\(store.displayPrice(for: PureScanProductID.lifetime))) is a one-time non-consumable purchase.",
+                zhHans: "款项将通过您的 Apple 账户扣除。年度会员（含 7 天免费试用，随后 \(store.displayPrice(for: PureScanProductID.yearly))/年）与月度会员（\(store.displayPrice(for: PureScanProductID.monthly))/月）到期前 24 小时自动续费，您可随时在 iPhone「设置 → Apple 账户 → 订阅」中取消。永久买断（\(store.displayPrice(for: PureScanProductID.lifetime))）为一次性非消耗型内购，不自动续费。",
+                zhHant: "款項將透過您的 Apple 帳號扣款。年度會員（含 7 天免費試用，隨後 \(store.displayPrice(for: PureScanProductID.yearly))/年）與月度會員（\(store.displayPrice(for: PureScanProductID.monthly))/月）將於到期前 24 小時自動續訂，您可隨時在 iPhone「設定 → Apple 帳號 → 訂閱」中取消。永久買斷（\(store.displayPrice(for: PureScanProductID.lifetime))）為一次性非消耗型內購，不會自動續訂。"
             ))
             .font(.system(size: 10))
             .foregroundStyle(LabTheme.muted.opacity(0.85))
@@ -596,7 +612,11 @@ struct PaywallView: View {
     private var abandonOfferSheet: some View {
         VStack(spacing: 16) {
             StampBadge(
-                text: L10n.t(en: "ONE-TIME REMINDER", zhHans: "仅弹出这一次", zhHant: "僅彈出這一次"),
+                text: L10n.t(
+                    en: "24H ONE-TIME OFFER · \(formatAbandonCountdown(abandonSecondsLeft))",
+                    zhHans: "仅弹一次 · 倒计时 \(formatAbandonCountdown(abandonSecondsLeft))",
+                    zhHant: "僅彈一次 · 倒數 \(formatAbandonCountdown(abandonSecondsLeft))"
+                ),
                 color: LabTheme.clean,
                 angle: -2
             )

@@ -31,13 +31,13 @@ enum PaywallRegionProfile: String, Equatable {
         return .angloROI
     }
 
-    /// Default highlighted plan tuned to regional purchase preference.
+    /// Default highlighted plan: Annual Pro with 7-Day Free Trial (Plan A auto-renew engine).
     /// All 3 approved products remain selectable in every region.
     var defaultSelectedProductID: String {
         switch self {
-        case .angloROI:
+        case .angloROI, .eastAsiaDetail:
             return PureScanProductID.yearly
-        case .euPrivacyLifetime, .eastAsiaDetail:
+        case .euPrivacyLifetime:
             return PureScanProductID.lifetime
         }
     }
@@ -98,9 +98,9 @@ enum PaywallRegionProfile: String, Equatable {
             )
         case .euPrivacyLifetime:
             return L10n.t(
-                en: "Every scan runs offline on your iPhone with zero cloud uploads or tracking. Pay once for Lifetime or start a risk-free trial.",
-                zhHans: "照片绝不上传云端、无需注册账号。支持一次买断终身拥有，或开启 3 天免费试用。",
-                zhHant: "照片絕不上傳雲端、無須註冊帳號。支援一次買斷終身擁有，或開啟 3 天免費試用。"
+                en: "Every scan runs offline on your iPhone with zero cloud uploads or tracking. Pay once for Lifetime or start a 7-day free trial.",
+                zhHans: "照片绝不上传云端、无需注册账号。支持一次买断终身拥有，或开启 7 天免费试用。",
+                zhHant: "照片絕不上傳雲端、無須註冊帳號。支援一次買斷終身擁有，或開啟 7 天免費試用。"
             )
         case .eastAsiaDetail:
             return L10n.t(
