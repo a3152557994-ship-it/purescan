@@ -153,11 +153,11 @@
         "@type": "Person",
         "name": "Yang He"
       },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "offers": [
+        { "@type": "Offer", "name": "Free Daily Offline Ingredient OCR", "price": "0", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "PureScan Pro Annual (72% OFF)", "price": "4.99", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "PureScan Pro Lifetime Unlock", "price": "9.99", "priceCurrency": "USD" }
+      ]
     },
     {
       "@type": "FAQPage",
@@ -196,7 +196,7 @@
 <body>
   <div class="container">
     <nav>
-      <div class="brand"><span class="brand-dot"></span><span id="brandTitle">配料照妖镜 · PureScan</span></div>
+      <div class="brand"><img src="./icon.png" alt="配料照妖镜 PureScan 3D 图标" style="width:42px;height:42px;border-radius:11px;box-shadow:0 6px 16px rgba(218,37,37,0.22);" /><span id="brandTitle">配料照妖镜 · PureScan</span></div>
       <div class="nav-actions">
         <button class="pill-btn" onclick="toggleLang()" id="langBtn">English</button>
         <a class="pill-btn" href="./privacy.html">隐私政策</a>
@@ -209,9 +209,13 @@
     <section class="hero">
       <div class="hero-tag" id="heroTag">ZERO-AD OFFLINE LABEL OCR · 0广告离线秒扫 · 已上架全球 174 区 App Store</div>
       <h1 id="heroH1">不用条形码，0.3 秒照穿包装背面的「科技与狠活」</h1>
-      <p id="heroP">专治同类软件满屏摇一摇广告、条形码十样七样查不到、查两次就逼充 ¥198 的恶习。基于 Apple Vision 100% 本地离线识字，按你的控糖、痛风高尿酸、孕妈、敏肌护肤、猫狗粮 5 大忌口雷达精准亮红灯。</p>
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="pill-btn primary" style="padding:11px 20px;font-size:14px;background:#DA2525;" href="https://apps.apple.com/us/app/id6837347918" target="_blank" rel="noopener">📱 App Store 下载「配料照妖镜」（美/港/台等174区）</a>
+      <p id="heroP">专治同类软件满屏摇一摇广告、条形码十样七样查不到、查两次就逼充 ¥198 高价年费的恶习（直降 ¥170 告别套路）。基于 Apple Vision 100% 本地离线识字，按你的控糖、痛风高尿酸、孕妈、敏肌护肤、猫狗粮 5 大忌口雷达精准亮红灯。</p>
+      <div style="margin-top:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <video src="./demo-15s.mp4" controls playsinline preload="metadata" style="width:190px;border-radius:16px;border:1px solid rgba(255,255,255,0.2);box-shadow:0 12px 28px rgba(0,0,0,0.38);background:#111;" aria-label="配料照妖镜 PureScan 15秒实机演示"></video>
+        <div style="flex:1;min-width:240px;">
+          <a class="pill-btn primary" style="display:inline-block;padding:11px 20px;font-size:14px;background:#DA2525;margin-bottom:10px;" href="https://apps.apple.com/us/app/id6837347918" target="_blank" rel="noopener">📱 App Store 下载「配料照妖镜」（美/港/台等174区）</a>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.55;">🎬 15 秒实机扫配料演示 · 每日免费扫 10 次；升级 Pro 年卡享 72% OFF（每天不到 ¥0.05 / Less than $0.02/day，3 天免费试用后自动续订，可随时在 Apple ID 设置取消），或仅 ¥28 一次性终身买断。</div>
+        </div>
       </div>
       <div class="hero-stats">
         <div class="stat-chip">📵 地下超市无网照扫</div>
@@ -472,6 +476,7 @@
 
     function toggleLang() {
       isEN = !isEN;
+      try { localStorage.setItem('purescan_lang', isEN ? 'en' : 'zh'); } catch (e) {}
       document.getElementById('langBtn').textContent = isEN ? '中文' : 'English';
       document.getElementById('heroH1').textContent = isEN ? 'Skip Broken Barcodes. Scan Any Ingredient Label Offline in 0.3s.' : '不用条形码，0.3 秒照穿包装背面的「科技与狠活」';
       document.getElementById('heroP').textContent = isEN
@@ -490,5 +495,6 @@
     pickSample('toast');
     renderPK();
   </script>
+  <script src="https://fixcat.a3152557994.workers.dev/widget.js" data-project="purescan" defer></script>
 </body>
 </html>
